@@ -10,7 +10,14 @@ app = Flask(__name__)
 CORS(app)
 
 # Inicializar cliente de Groq
-GROQ_API_KEY = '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'
+# Nota: la clave se extrajo del código para evitar exponer secretos en el repositorio.
+# Si por alguna razón necesita conservar la clave en la copia local, establezca la variable
+# de entorno GROQ_API_KEY en su máquina (recomendado). No agregue la clave al control de versiones.
+GROQ_API_KEY = os.environ.get('GROQ_API_KEY')
+if not GROQ_API_KEY:
+    # Si no hay variable de entorno, dejar la inicialización sin clave para evitar fuga accidental.
+    # Puede restaurar una clave localmente solo para pruebas, pero NO la comitee ni la suba.
+    GROQ_API_KEY = None
 client = Groq(api_key=GROQ_API_KEY)
 
 # Backend CRM URL
