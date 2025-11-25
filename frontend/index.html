@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Los Móviles - CRM de Transporte</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="logo">
+                <i class="fas fa-truck-moving"></i>
+                Los Móviles CRM
+            </h1>
+            <nav class="nav">
+                <a href="#" class="nav-link active" data-view="chats">
+                    <i class="fas fa-building"></i>
+                    Empresas Afiliadas
+                </a>
+                <a href="#" class="nav-link" data-view="oportunidades">
+                    <i class="fas fa-boxes"></i>
+                    Servicios
+                </a>
+                <a href="#" class="nav-link" data-view="reportes">
+                    <i class="fas fa-chart-line"></i>
+                    Reportes
+                </a>
+                <div class="connection-status" id="connectionStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Conectando...</span>
+                </div>
+                <div class="auto-refresh-indicator" id="autoRefreshIndicator" style="display: none;" title="Auto-recarga activada cada 10 segundos">
+                    <i class="fas fa-sync-alt fa-spin" style="font-size: 12px;"></i>
+                    <span style="font-size: 11px;">Auto</span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Vista de Chats -->
+        <div id="chatsView" class="view-container active">
+        <!-- Sidebar - Lista de Chats -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 id="sidebarTitle">Empresas Afiliadas</h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn-refresh" id="btnRefresh" title="Recargar desde backend">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="btn-new-chat">
+                        <i class="fas fa-plus"></i>
+                        Nuevo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros de Tipo -->
+            <div class="filters" style="border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                <button class="filter-btn active" data-type="empresa_afiliada" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                    <i class="fas fa-truck"></i>
+                    Empresas Afiliadas <span class="badge">0</span>
+                </button>
+                <button class="filter-btn" data-type="cliente" style="margin-top: 5px;">
+                    <i class="fas fa-user"></i>
+                    Clientes <span class="badge">0</span>
+                </button>
+            </div>
+
+            <!-- Filtros de Estado -->
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">
+                    <i class="fas fa-list"></i>
+                    Todos <span class="badge">0</span>
+                </button>
+                <button class="filter-btn" data-filter="nuevo">
+                    <i class="fas fa-clock"></i>
+                    En Proceso <span class="badge badge-nuevo">0</span>
+                </button>
+                <button class="filter-btn" data-filter="posible">
+                    <i class="fas fa-handshake"></i>
+                    Negociación <span class="badge badge-posible">0</span>
+                </button>
+                <button class="filter-btn" data-filter="antiguo">
+                    <i class="fas fa-check-circle"></i>
+                    Activos <span class="badge badge-antiguo">0</span>
+                </button>
+            </div>
+
+            <!-- Lista de Chats -->
+            <div class="chat-list" id="chatList">
+                <!-- Los chats se cargarán dinámicamente aquí -->
+            </div>
+        </aside>
+
+        <!-- Panel de Detalles del Chat -->
+        <section class="chat-detail">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-building" style="font-size: 5rem;"></i>
+                </div>
+                <h3>Selecciona una empresa</h3>
+                <p>Elige una empresa de la lista para ver los detalles y gestionar la información</p>
+            </div>
+
+            <!-- Detalles del Chat (oculto inicialmente) -->
+            <div class="chat-content" id="chatContent" style="display: none;">
+                <!-- Header del chat -->
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <div class="avatar" id="chatAvatar"></div>
+                        <div>
+                            <h3 id="chatName">Nombre del Cliente</h3>
+                            <p class="chat-phone" id="chatPhone">+00 000 000 000</p>
+                        </div>
+                    </div>
+                    <div class="chat-header-actions">
+                        <span class="status-badge" id="chatStatus">Nuevo Cliente</span>
+                    </div>
+                </div>
+
+                <!-- Información del Cliente -->
+                <div class="chat-body">
+                    <div class="info-section">
+                        <h4>Información del Cliente</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Categoría</label>
+                                <select class="input" id="clientCategory">
+                                    <option value="nuevo">Nuevo Cliente</option>
+                                    <option value="posible">Posible Cliente</option>
+                                    <option value="antiguo">Cliente Antiguo</option>
+                                </select>
+                            </div>
+                            <div class="info-item">
+                                <label>Nombre Completo</label>
+                                <input type="text" class="input" id="clientName" placeholder="Nombre del cliente">
+                            </div>
+                            <div class="info-item">
+                                <label>Email</label>
+                                <input type="email" class="input" id="clientEmail" placeholder="email@ejemplo.com">
+                            </div>
+                            <div class="info-item">
+                                <label>Empresa</label>
+                                <input type="text" class="input" id="clientCompany" placeholder="Nombre de la empresa">
+                            </div>
+                            <div class="info-item full-width">
+                                <label>Notas</label>
+                                <textarea class="input" id="clientNotes" rows="4" placeholder="Notas sobre el cliente..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <h4>Historial de Interacciones</h4>
+                        <div class="timeline" id="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <p class="timeline-date">Sin interacciones registradas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-primary" id="btnSave">Guardar Cliente</button>
+                        <button class="btn btn-secondary" id="btnCancel">Cancelar</button>
+                        <button class="btn btn-danger" id="btnDelete" style="margin-left: auto;">Eliminar Cliente</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </div>
+        
+        <!-- Vista de Oportunidades -->
+        <div id="oportunidadesView" class="view-container">
+            <div class="opportunities-container">
+                <div class="opportunities-header">
+                    <h2>
+                        <i class="fas fa-boxes"></i>
+                        Servicios de Transporte
+                    </h2>
+                    <button class="btn-primary" id="btnNewOpportunity">
+                        <i class="fas fa-plus"></i>
+                        Nuevo Servicio
+                    </button>
+                </div>
+                
+                <div class="pipeline-board" id="pipelineBoard">
+                    <div class="pipeline-column" data-estado="nuevo">
+                        <div class="column-header">
+                            <h3><i class="fas fa-clipboard-list"></i> Solicitado</h3>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="column-cards" data-estado="nuevo"></div>
+                    </div>
+                    
+                    <div class="pipeline-column" data-estado="contactado">
+                        <div class="column-header">
+                            <h3><i class="fas fa-car"></i> Asignado</h3>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="column-cards" data-estado="contactado"></div>
+                    </div>
+                    
+                    <div class="pipeline-column" data-estado="propuesta">
+                        <div class="column-header">
+                            <h3><i class="fas fa-route"></i> En Ruta</h3>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="column-cards" data-estado="propuesta"></div>
+                    </div>
+                    
+                    <div class="pipeline-column" data-estado="negociacion">
+                        <div class="column-header">
+                            <h3><i class="fas fa-map-marker-alt"></i> Recogiendo</h3>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="column-cards" data-estado="negociacion"></div>
+                    </div>
+                    
+                    <div class="pipeline-column success" data-estado="ganado">
+                        <div class="column-header">
+                            <h3><i class="fas fa-check-circle"></i> Completado</h3>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="column-cards" data-estado="ganado"></div>
+                    </div>
+                    
+                    <div class="pipeline-column danger" data-estado="perdido">
+                        <div class="column-header">
+                            <h3><i class="fas fa-times-circle"></i> Cancelado</h3>
+                            <span class="column-count">0</span>
+                        </div>
+                        <div class="column-cards" data-estado="perdido"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Vista de Reportes -->
+        <div id="reportesView" class="view-container">
+            <div class="reports-container">
+                <h2>
+                    <i class="fas fa-chart-line"></i>
+                    Dashboard de Métricas
+                </h2>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-truck-moving"></i></div>
+                        <div class="metric-content">
+                            <span class="metric-label">Empresas Afiliadas</span>
+                            <span class="metric-value" id="metricTotalClientes">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-box-open"></i></div>
+                        <div class="metric-content">
+                            <span class="metric-label">Servicios Activos</span>
+                            <span class="metric-value" id="metricOportunidadesActivas">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card success">
+                        <div class="metric-icon"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="metric-content">
+                            <span class="metric-label">Valor Ganado</span>
+                            <span class="metric-value" id="metricValorGanado">€0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card warning">
+                        <div class="metric-icon"><i class="fas fa-chart-area"></i></div>
+                        <div class="metric-content">
+                            <span class="metric-label">Valor Potencial</span>
+                            <span class="metric-value" id="metricValorPotencial">€0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card info">
+                        <div class="metric-icon"><i class="fas fa-percentage"></i></div>
+                        <div class="metric-content">
+                            <span class="metric-label">Tasa de Conversión</span>
+                            <span class="metric-value" id="metricTasaConversion">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-receipt"></i></div>
+                        <div class="metric-content">
+                            <span class="metric-label">Ticket Promedio</span>
+                            <span class="metric-value" id="metricTicketPromedio">€0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="reports-section">
+                    <h3>Distribución por Estado</h3>
+                    <div class="status-distribution" id="statusDistribution"></div>
+                </div>
+                
+                <div class="reports-section">
+                    <h3>Estado de Afiliaciones</h3>
+                    <div class="whatsapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">
+                                <i class="fas fa-clock"></i>
+                                En Proceso (< 7 días)
+                            </span>
+                            <span class="stat-value" id="statNuevos">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">
+                                <i class="fas fa-handshake"></i>
+                                En Negociación (7-30 días)
+                            </span>
+                            <span class="stat-value" id="statPosibles">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">
+                                <i class="fas fa-check-circle"></i>
+                                Afiliados Activos (> 30 días)
+                            </span>
+                            <span class="stat-value" id="statAntiguos">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script src="script.js?v=5"></script>
+</body>
+</html>

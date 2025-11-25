@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Test CRM</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>Test de Carga</h1>
+    <p>Si ves este texto, el HTML se está cargando correctamente.</p>
+    <div id="resultado"></div>
+    
+    <script>
+        console.log('Script cargando...');
+        document.getElementById('resultado').innerHTML = '<p style="color: green;">✅ JavaScript funcionando</p>';
+        
+        // Probar conexión con backend
+        fetch('http://localhost:5000/api/clientes')
+            .then(res => res.json())
+            .then(data => {
+                console.log('Clientes:', data);
+                document.getElementById('resultado').innerHTML += `<p>✅ Backend conectado: ${data.length} clientes</p>`;
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                document.getElementById('resultado').innerHTML += `<p style="color: red;">❌ Error: ${err.message}</p>`;
+            });
+    </script>
+</body>
+</html>
